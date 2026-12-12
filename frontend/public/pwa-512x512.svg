@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <!-- Background Gradient: Warm Ivory #F8F3EA -->
+    <linearGradient id="ivoryBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FCF9F3" />
+      <stop offset="50%" stop-color="#F8F3EA" />
+      <stop offset="100%" stop-color="#EFE8DB" />
+    </linearGradient>
+
+    <!-- Antique Gold Gradient for Ginkgo Leaf -->
+    <linearGradient id="goldLeaf" x1="20%" y1="10%" x2="90%" y2="90%">
+      <stop offset="0%" stop-color="#E5C583" />
+      <stop offset="35%" stop-color="#C9953C" />
+      <stop offset="70%" stop-color="#D9A84E" />
+      <stop offset="100%" stop-color="#9B6C20" />
+    </linearGradient>
+
+    <!-- Highlight Gradient for Leaf Ridges -->
+    <linearGradient id="goldHighlight" x1="0%" y1="0%" x2="100%" y2="80%">
+      <stop offset="0%" stop-color="#FFF5DC" stop-opacity="0.9" />
+      <stop offset="50%" stop-color="#E9D7B5" stop-opacity="0.6" />
+      <stop offset="100%" stop-color="#C9953C" stop-opacity="0.2" />
+    </linearGradient>
+
+    <!-- Crescent Curve Gradient -->
+    <linearGradient id="crescentCurve" x1="10%" y1="0%" x2="90%" y2="100%">
+      <stop offset="0%" stop-color="#D9A84E" />
+      <stop offset="45%" stop-color="#C9953C" />
+      <stop offset="85%" stop-color="#A57525" />
+      <stop offset="100%" stop-color="#6F4B12" />
+    </linearGradient>
+
+    <!-- Soft Drop Shadow -->
+    <filter id="gentleShadow" x="-10%" y="-10%" width="125%" height="125%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#59351F" flood-opacity="0.12" />
+    </filter>
+  </defs>
+
+  <!-- App Rounded Tile (Warm Ivory) -->
+  <rect width="512" height="512" rx="112" fill="url(#ivoryBg)" />
+
+  <!-- Outer Fine Border Ring -->
+  <rect x="6" y="6" width="500" height="500" rx="106" fill="none" stroke="#E5DAC7" stroke-width="2" opacity="0.6" />
+
+  <!-- Centered Golden Ginkgo Leaf & Crescent Emblem -->
+  <g transform="translate(18, 14)" filter="url(#gentleShadow)">
+    
+    <!-- 1. Elegant Sweeping Crescent Curve -->
+    <!-- Sweeps from stem at (210, 240) around left down through (120, 310), (145, 410) to (275, 425) -->
+    <path d="M 226 230 
+             C 170 236 122 280 114 340 
+             C 106 405 152 460 220 472 
+             C 275 481 330 455 352 428
+             C 336 438 285 458 232 448
+             C 178 438 136 392 144 336
+             C 152 284 195 242 242 232 
+             Z"
+          fill="url(#crescentCurve)" />
+
+    <!-- 2. Crescent Tapering Tail Accent Line -->
+    <path d="M 352 428 C 374 402 386 372 388 344 C 385 362 372 388 346 414 Z" 
+          fill="url(#goldLeaf)" opacity="0.8" />
+
+    <!-- 3. Ginkgo Leaf Main Fan Body with Fluted Botanical Ridges -->
+    <!-- Left Lobe -->
+    <path d="M 230 226
+             C 220 205 190 178 152 166
+             C 134 160 120 172 126 188
+             C 130 196 142 208 136 216
+             C 130 222 140 234 148 240
+             C 168 252 195 244 218 234
+             Z"
+          fill="url(#goldLeaf)" />
+
+    <!-- Full Spreading Fan Body -->
+    <path d="M 230 228
+             C 205 180 162 140 120 126
+             C 112 124 105 130 108 138
+             C 114 150 126 156 128 168
+             C 130 178 140 184 146 196
+             C 152 208 165 218 180 225
+             C 160 190 152 148 148 114
+             C 146 104 155 98 164 102
+             C 184 110 202 126 218 144
+             C 238 166 248 196 250 220
+             C 255 192 270 160 292 136
+             C 305 122 322 110 338 104
+             C 346 101 354 108 350 116
+             C 342 134 326 156 322 176
+             C 320 188 330 196 332 208
+             C 334 220 324 230 316 238
+             C 292 248 265 242 242 232
+             Z"
+          fill="url(#goldLeaf)" />
+
+    <!-- Ginkgo Fine Internal Botanical Veins / Rays -->
+    <g stroke="url(#goldHighlight)" stroke-width="2.2" stroke-linecap="round" opacity="0.85">
+      <path d="M 232 226 C 218 195 194 168 162 144" />
+      <path d="M 233 226 C 224 188 208 152 184 126" />
+      <path d="M 235 226 C 232 182 226 144 210 118" />
+      <path d="M 238 226 C 242 184 246 146 248 112" />
+      <path d="M 240 226 C 252 186 268 148 288 122" />
+      <path d="M 241 226 C 262 192 288 160 316 138" />
+      <path d="M 238 226 C 270 204 300 182 328 168" />
+      <path d="M 236 228 C 210 212 180 200 150 188" />
+      <path d="M 236 228 C 262 216 292 212 320 216" />
+    </g>
+
+    <!-- Ginkgo Central Cleft (Deep Notch dividing left and right lobes) -->
+    <path d="M 238 226 C 244 175 247 135 248 104" stroke="#8D621A" stroke-width="2.8" opacity="0.5" stroke-linecap="round" />
+
+    <!-- 4. Delicate Sprouting Bud / Side Leaflet on Right of Stem -->
+    <path d="M 244 230 
+             C 270 240 292 250 310 248
+             C 318 247 324 240 320 234
+             C 312 222 296 226 280 226
+             C 264 226 250 228 244 230 Z"
+          fill="url(#goldLeaf)" />
+    <path d="M 246 230 C 275 238 296 242 316 242" stroke="url(#goldHighlight)" stroke-width="1.6" />
+
+    <!-- 5. Drifting Golden Leaflets (Dynamic motion to the right) -->
+    <!-- Leaflet 1 (Top right) -->
+    <g transform="translate(360, 168) rotate(24)">
+      <path d="M 0 0 C 14 -10 26 -6 32 4 C 26 12 14 14 0 0 Z" fill="url(#goldLeaf)" />
+      <path d="M 2 1 C 12 -3 22 -1 28 4" stroke="#FFF0D0" stroke-width="1.2" opacity="0.8" />
+    </g>
+
+    <!-- Leaflet 2 (Mid right) -->
+    <g transform="translate(382, 206) rotate(16)">
+      <path d="M 0 0 C 10 -6 18 -4 22 4 C 18 8 10 9 0 0 Z" fill="url(#goldLeaf)" />
+      <path d="M 1 0 C 8 -2 15 -1 19 3" stroke="#FFF0D0" stroke-width="1.0" opacity="0.8" />
+    </g>
+
+    <!-- Leaflet 3 (Lower small petal) -->
+    <g transform="translate(420, 218) rotate(32)">
+      <path d="M 0 0 C 7 -4 13 -3 16 3 C 13 6 7 7 0 0 Z" fill="url(#goldLeaf)" />
+    </g>
+
+  </g>
+</svg>

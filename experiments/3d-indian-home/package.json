@@ -1,0 +1,19 @@
+{
+  "name": "smriti-3d-indian-home-experiment",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server.mjs",
+    "app": "cd ../../frontend && npm run dev",
+    "build": "node server.mjs",
+    "preview": "node server.mjs",
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}

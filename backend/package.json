@@ -1,0 +1,34 @@
+{
+  "name": "backend",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node dev_server.js",
+    "seed": "node seed.js",
+    "test": "node tests/smokeTest.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@google/genai": "^2.19.0",
+    "axios": "^1.20.0",
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "google-auth-library": "^11.0.2",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.9.4",
+    "node-cron": "^4.6.0",
+    "openai": "^7.9.0",
+    "pptxgenjs": "^4.0.1"
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^11.4.0",
+    "puppeteer-core": "^25.10.0"
+  }
+}

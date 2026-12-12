@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Smriti • 3D Indian Morning Home Prototype</title>
+
+  <!-- Google Web Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Rozha+One&display=swap" rel="stylesheet" />
+
+  <!-- Prototype UI Styling -->
+  <link rel="stylesheet" href="./src/ui/styles.css" />
+
+  <!-- High-Speed Self-Contained Local ES Module Import Map -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three.module.js",
+      "three/addons/": "./vendor/addons/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- 3D Canvas Mounting Point -->
+  <div id="canvas-container" aria-label="3D Interactive Indian Home Viewport"></div>
+
+  <!-- UI HUD, View Controls & Memory Card Modals -->
+  <div id="ui-root"></div>
+
+  <!-- Smooth Initial Loading Screen -->
+  <div id="loading-overlay" aria-live="polite">
+    <h1 class="loader-brand">स्मृति • Smriti</h1>
+    <p class="loader-subtitle">Loading Indian Morning Home Environment...</p>
+    <div class="loader-bar-bg">
+      <div class="loader-bar-fill"></div>
+    </div>
+  </div>
+
+  <!-- Application Entry Point -->
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

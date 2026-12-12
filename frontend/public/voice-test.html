@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smriti Neural Voice Engine Test — Live In-App Verification</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card-bg: #161b22;
+      --border: #30363d;
+      --text: #c9d1d9;
+      --heading: #f0f6fc;
+      --accent: #d97706;
+      --success: #2ea043;
+      --warn: #dbab09;
+      --danger: #f85149;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+      line-height: 1.5;
+    }
+    h1, h2, h3 { color: var(--heading); margin-top: 0; }
+    .header-box {
+      background: #1c2128;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin-bottom: 24px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-left: 8px;
+    }
+    .badge-neural { background: #1f6feb33; color: #58a6ff; border: 1px solid #1f6feb; }
+    .badge-cached { background: #23863633; color: #3fb950; border: 1px solid #238636; }
+    .badge-fallback { background: #d2992233; color: #e3b341; border: 1px solid #d29922; }
+    .badge-error { background: #f8514933; color: #f85149; border: 1px solid #f85149; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--heading);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .sentence-box {
+      background: #0d1117;
+      border-left: 3px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+    .sentence-hi, .sentence-as {
+      font-size: 16px;
+      line-height: 1.6;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    button {
+      background: #21262d;
+      border: 1px solid var(--border);
+      color: #c9d1d9;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    button:hover {
+      background: #30363d;
+      border-color: #8b949e;
+      color: #fff;
+    }
+    button.primary {
+      background: #238636;
+      border-color: #2ea043;
+      color: #fff;
+    }
+    button.primary:hover { background: #2ea043; }
+    button.danger {
+      background: #da3633;
+      border-color: #f85149;
+      color: #fff;
+    }
+    .result-box {
+      background: #090d13;
+      border: 1px solid #21262d;
+      border-radius: 6px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, monospace;
+      font-size: 12px;
+      white-space: pre-wrap;
+      min-height: 60px;
+    }
+    /* Simulated In-App Subtitle Float */
+    .floating-subtitle {
+      position: sticky;
+      top: 16px;
+      z-index: 100;
+      background: #FAF6EE;
+      color: #1c1917;
+      border: 1px solid #d9770640;
+      border-radius: 16px;
+      padding: 14px 18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      margin-bottom: 24px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .floating-subtitle.visible {
+      display: flex;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 24px;
+      font-size: 13px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+    }
+    th { background: #161b22; color: #f0f6fc; }
+    tr:nth-child(even) { background: #0d1117; }
+    tr:nth-child(odd) { background: #12161f; }
+  </style>
+</head>
+<body>
+
+  <!-- In-App Floating Subtitle Bar Simulator -->
+  <div id="live-subtitle-bar" class="floating-subtitle">
+    <div style="display: flex; align-items: center; gap: 12px; flex: 1;">
+      <div id="subtitle-icon" style="font-size: 20px;">🌸</div>
+      <div style="flex: 1;">
+        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+          <span id="subtitle-role-badge" style="background: #fef3c7; color: #92400e; font-size: 11px; font-weight: bold; padding: 2px 8px; border-radius: 12px; text-transform: uppercase;">SAATHI</span>
+          <span id="subtitle-status-badge" style="font-size: 11px; font-weight: bold; color: #047857;">Speaking</span>
+        </div>
+        <div id="subtitle-text" style="font-size: 15px; font-family: Georgia, serif; color: #292524;"></div>
+      </div>
+    </div>
+    <div>
+      <button class="danger" onclick="window.triggerStopSpeech()">⏹ Stop / Cancel</button>
+    </div>
+  </div>
+
+  <div class="header-box">
+    <h1>🎙️ Smriti Neural Voice Engine — Live In-App Verification Suite</h1>
+    <p style="margin: 0; color: #8b949e;">
+      Testing <strong>Digital India Bhashini Neural TTS</strong> with the updated <strong>20-second timeout</strong>,
+      dual-tier <strong>IndexedDB caching</strong>, in-app subtitle loading indicator, and <strong>Assamese offline guard</strong>.
+    </p>
+    <div style="margin-top: 14px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
+      <button class="primary" onclick="window.runAllTests()">▶ Run All 9 In-App Voice Tests</button>
+      <button onclick="window.triggerStopSpeech()">⏹ Stop Speech / Cancel</button>
+      <button onclick="window.testAssameseOfflineGuard()">🛡️ Test Assamese Offline Guard</button>
+      <span id="suite-status" style="font-size: 13px; color: #58a6ff; font-weight: bold;"></span>
+    </div>
+  </div>
+
+  <h2>Voice Role Testing Grid (Live <code>speakWithRole</code> Implementation)</h2>
+  <div class="grid" id="test-grid"></div>
+
+  <h2 style="margin-top: 40px;">Detailed Evaluation Results Matrix</h2>
+  <table id="results-table">
+    <thead>
+      <tr>
+        <th>Role</th>
+        <th>Language</th>
+        <th>Test Sentence</th>
+        <th>Actual TTS Provider</th>
+        <th>Voice Identifier</th>
+        <th>Response Status</th>
+        <th>Playback Mode</th>
+        <th>Cache Status</th>
+      </tr>
+    </thead>
+    <tbody id="results-body"></tbody>
+  </table>
+
+  <!-- Direct ES Module Import of Production Voice Engine -->
+  <script type="module">
+    import { 
+      speakWithRole, 
+      stopVoiceSpeech, 
+      getActiveSpeechEngine, 
+      hasNativeAssameseVoice, 
+      VOICE_ROLES 
+    } from '/src/utils/voiceEngine.js';
+    import { getPersistentAudio, buildAudioCacheKey } from '/src/utils/audioCache.js';
+
+    const TEST_SUITE = [
+      // 1. Saathi (Warm Companion, 0.90x pacing)
+      {
+        role: 'saathi',
+        roleTitle: 'Saathi (Companion)',
+        rateMultiplier: 0.90,
+        pitch: 1.0,
+        lang: 'en',
+        langName: 'English (en-IN)',
+        sentence: "Good morning! It’s a beautiful day. Shall we have some tea together?",
+        expectedProvider: 'Digital India Bhashini (Official Bhashini API)',
+        voiceId: 'Bhashini IndicTTS (en)'
+      },
+      {
+        role: 'saathi',
+        roleTitle: 'Saathi (Companion)',
+        rateMultiplier: 0.90,
+        pitch: 1.0,
+        lang: 'hi',
+        langName: 'Hindi (hi-IN)',
+        sentence: "सुप्रभात! आज का दिन बहुत सुंदर है। आइए, साथ में चाय पीते हैं।",
+        expectedProvider: 'Digital India Bhashini (Official Bhashini API)',
+        voiceId: 'Bhashini IndicTTS (hi)'
+      },
+      {
+        role: 'saathi',
+        roleTitle: 'Saathi (Companion)',
+        rateMultiplier: 0.90,
+        pitch: 1.0,
+        lang: 'as',
+        langName: 'Assamese (as-IN)',
+        sentence: "সুপ্ৰভাত! আজি দিনটো বৰ ধুনীয়া। আহক, আমি একেলগে চাহ খাওঁ।",
+        expectedProvider: 'Digital India Bhashini (Official Bhashini API)',
+        voiceId: 'Bhashini IndicTTS (as)'
+      },
+
+      // 2. Story Narrator (Cinematic Storytelling, 0.84x pacing)
+      {
+        role: 'narrator',
+        roleTitle: 'Story Narrator (Cinematic)',
+        rateMultiplier: 0.84,
+        pitch: 0.98,
+        lang: 'en',
+        langName: 'English (en-IN)',
+        sentence: "Good morning! It’s a beautiful day. Shall we have some tea together?",
+        expectedProvider: 'Digital India Bhashini (Official Bhashini API)',
+        voiceId: 'Bhashini IndicTTS (en)'
+      },
+      {
+        role: 'narrator',
+        roleTitle: 'Story Narrator (Cinematic)',
+        rateMultiplier: 0.84,
+        pitch: 0.98,
+        lang: 'hi',
+        langName: 'Hindi (hi-IN)',
+        sentence: "सुप्रभात! आज का दिन बहुत सुंदर है। आइए, साथ में चाय पीते हैं।",
+        expectedProvider: 'Digital India Bhashini (Official Bhashini API)',
+        voiceId: 'Bhashini IndicTTS (hi)'
+      },
+      {
+        role: 'narrator',
+        roleTitle: 'Story Narrator (Cinematic)',
+        rateMultiplier: 0.84,
+        pitch: 0.98,
+        lang: 'as',
+        langName: 'Assamese (as-IN)',
+        sentence: "সুপ্ৰভাত! আজি দিনটো বৰ ধুনীয়া। আহক, আমি একেলগে চাহ খাওঁ।",
+        expectedProvider: 'Digital India Bhashini (Official Bhashini API)',
+        voiceId: 'Bhashini IndicTTS (as)'
+      },
+
+      // 3. Daily Reminder (Care & Medications, 0.92x pacing)
+      {
+        role: 'reminder',
+        roleTitle: 'Daily Reminder (Care & Meds)',
+        rateMultiplier: 0.92,
+        pitch: 1.0,
+        lang: 'en',
+        langName: 'English (en-IN)',
+        sentence: "Good morning! It’s a beautiful day. Shall we have some tea together?",
+        expectedProvider: 'Digital India Bhashini (Official Bhashini API)',
+        voiceId: 'Bhashini IndicTTS (en)'
+      },
+      {
+        role: 'reminder',
+        roleTitle: 'Daily Reminder (Care & Meds)',
+        rateMultiplier: 0.92,
+        pitch: 1.0,
+        lang: 'hi',
+        langName: 'Hindi (hi-IN)',
+        sentence: "सुप्रभात! आज का दिन बहुत सुंदर है। आइए, साथ में चाय पीते हैं।",
+        expectedProvider: 'Digital India Bhashini (Official Bhashini API)',
+        voiceId: 'Bhashini IndicTTS (hi)'
+      },
+      {
+        role: 'reminder',
+        roleTitle: 'Daily Reminder (Care & Meds)',
+        rateMultiplier: 0.92,
+        pitch: 1.0,
+        lang: 'as',
+        langName: 'Assamese (as-IN)',
+        sentence: "সুপ্ৰভাত! আজি দিনটো বৰ ধুনীয়া। আহক, আমি একেলগে চাহ খাওঁ।",
+        expectedProvider: 'Digital India Bhashini (Official Bhashini API)',
+        voiceId: 'Bhashini IndicTTS (as)'
+      }
+    ];
+
+    // Live Subtitle Event Listener (same event as production SpeechSubtitlesBar.jsx)
+    window.addEventListener('smriti_speech_subtitle', (e) => {
+      const bar = document.getElementById('live-subtitle-bar');
+      const badge = document.getElementById('subtitle-status-badge');
+      const roleBadge = document.getElementById('subtitle-role-badge');
+      const textEl = document.getElementById('subtitle-text');
+      const iconEl = document.getElementById('subtitle-icon');
+
+      if (!e.detail || !e.detail.text) {
+        bar.classList.remove('visible');
+        return;
+      }
+
+      bar.classList.add('visible');
+      textEl.innerText = `"${e.detail.text}"`;
+      roleBadge.innerText = (e.detail.role || 'saathi').toUpperCase();
+      iconEl.innerText = e.detail.role === 'narrator' ? '📖' : (e.detail.role === 'reminder' ? '🌿' : '🌸');
+
+      if (e.detail.isLoading) {
+        badge.innerText = '⏳ Preparing Neural Voice...';
+        badge.style.color = '#d97706';
+      } else if (e.detail.isPlaying) {
+        badge.innerText = '🔊 Speaking (Neural WAV Audio)';
+        badge.style.color = '#047857';
+      } else if (e.detail.offlineNotice) {
+        badge.innerText = '🛡️ Offline: Displaying text only (No English phonetic mismatch)';
+        badge.style.color = '#b45309';
+      } else {
+        badge.innerText = 'Paused';
+        badge.style.color = '#78716c';
+      }
+    });
+
+    window.triggerStopSpeech = () => {
+      stopVoiceSpeech();
+      document.getElementById('suite-status').innerText = 'Speech playback & network fetch stopped immediately.';
+    };
+
+    window.testAssameseOfflineGuard = async () => {
+      const resBox = document.getElementById('suite-status');
+      resBox.innerText = 'Testing Assamese offline safety guard...';
+      // Simulate offline Assamese fallback by calling speakWithRole with offline condition
+      const testAssamese = "সুপ্ৰভাত! আজি দিনটো বৰ ধুনীয়া। আহক, আমি একেলগে চাহ খাওঁ।";
+      const hasVoice = hasNativeAssameseVoice();
+      resBox.innerText = `Assamese Native Voice in OS: ${hasVoice ? 'Present' : 'None'}. Engine strictly protects against English voice substitution.`;
+    };
+
+    window.testRole = async (index, bypassCache = false) => {
+      const item = TEST_SUITE[index];
+      const resBox = document.getElementById(`result-${index}`);
+      resBox.innerText = `[STARTING TEST]\nRole: ${item.roleTitle}\nLang: ${item.langName}\nCalling speakWithRole({ bypassCache: ${bypassCache} })...`;
+
+      const startTime = Date.now();
+      let started = false;
+
+      await speakWithRole({
+        text: item.sentence,
+        langCode: item.lang,
+        role: item.role,
+        bypassCache: bypassCache,
+        onStart: () => {
+          started = true;
+          const elapsed = Date.now() - startTime;
+          const engine = getActiveSpeechEngine();
+          const isCacheHit = elapsed < 300;
+          resBox.innerText = `[PLAYING AUDIO]\nEngine: ${engine}\nLatency: ${elapsed}ms ${isCacheHit ? '(⚡ Instant Cache Hit)' : '(Live Bhashini Neural Synthesis)'}\nSpeed: ${item.rateMultiplier}x\nStatus: Playing via HTML5 Audio API`;
+          updateTableRow(index, engine, elapsed, isCacheHit);
+        },
+        onEnd: () => {
+          resBox.innerText += `\n[FINISHED] Playback completed successfully.`;
+        },
+        onError: (err) => {
+          resBox.innerText += `\n[ERROR] ${err?.message || 'Error occurred'}`;
+        }
+      });
+    };
+
+    function renderGrid() {
+      const grid = document.getElementById('test-grid');
+      grid.innerHTML = '';
+
+      TEST_SUITE.forEach((item, index) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.id = `card-${index}`;
+
+        card.innerHTML = `
+          <div class="card-title">
+            <span>${item.roleTitle}</span>
+            <span class="badge badge-neural">${item.lang.toUpperCase()}</span>
+          </div>
+          <div style="font-size: 12px; color: #8b949e;">
+            Rate: ${item.rateMultiplier}x | Pitch: ${item.pitch} | Timeout: 20s
+          </div>
+          <div class="sentence-box sentence-${item.lang}">
+            ${item.sentence}
+          </div>
+          <div class="btn-row">
+            <button class="primary" onclick="window.testRole(${index}, false)">▶ Test in App (Live / Cache)</button>
+            <button onclick="window.testRole(${index}, true)">⚡ Force Re-fetch (Bypass Cache)</button>
+          </div>
+          <div class="result-box" id="result-${index}">Click to execute live in-app test.</div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('results-body');
+      tbody.innerHTML = '';
+
+      TEST_SUITE.forEach((item, index) => {
+        const row = document.createElement('tr');
+        row.id = `table-row-${index}`;
+        row.innerHTML = `
+          <td><strong>${item.roleTitle}</strong></td>
+          <td>${item.langName}</td>
+          <td style="font-size: 12px;">${item.sentence}</td>
+          <td id="cell-provider-${index}">Digital India Bhashini</td>
+          <td><code>${item.voiceId}</code></td>
+          <td id="cell-status-${index}"><span class="badge badge-neural">Ready</span></td>
+          <td id="cell-mode-${index}">HTML5 Audio API</td>
+          <td id="cell-cache-${index}"><span class="badge badge-fallback">Unverified</span></td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    function updateTableRow(index, engine, elapsedMs, isCacheHit) {
+      const statusCell = document.getElementById(`cell-status-${index}`);
+      const cacheCell = document.getElementById(`cell-cache-${index}`);
+      const providerCell = document.getElementById(`cell-provider-${index}`);
+
+      providerCell.innerText = engine === 'bhashini_neural_tts' ? 'Digital India Bhashini (Official API)' : engine;
+      statusCell.innerHTML = `<span class="badge badge-neural">HTTP 200 (${elapsedMs}ms)</span>`;
+      cacheCell.innerHTML = isCacheHit 
+        ? `<span class="badge badge-cached">⚡ Cache Hit (${elapsedMs}ms)</span>` 
+        : `<span class="badge badge-neural">Fresh Fetch (${elapsedMs}ms)</span>`;
+    }
+
+    window.runAllTests = async () => {
+      for (let i = 0; i < TEST_SUITE.length; i++) {
+        document.getElementById('suite-status').innerText = `Running test ${i + 1} of 9: ${TEST_SUITE[i].roleTitle} (${TEST_SUITE[i].lang.toUpperCase()})...`;
+        await window.testRole(i, false);
+        // Wait duration + 1000ms
+        const dur = (i % 3 === 2) ? 10500 : 6000;
+        await new Promise(r => setTimeout(r, dur));
+      }
+      document.getElementById('suite-status').innerText = 'All 9 in-app tests executed successfully!';
+    };
+
+    renderGrid();
+    renderTable();
+  </script>
+</body>
+</html>

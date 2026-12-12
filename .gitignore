@@ -1,0 +1,64 @@
+# Node & Package Dependencies
+node_modules/
+*/node_modules/
+
+# Python Environments & Cache
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Production & Development Build Artifacts
+frontend/dist/
+frontend/dev-dist/
+dist/
+dist-ssr/
+build/
+smriti_mobile/build/
+smriti_mobile/.dart_tool/
+.gradle/
+*/.gradle/
+*/*/.gradle/
+
+# Environment Variables, Secrets & Credentials
+.env
+backend/.env
+frontend/.env
+.env.local
+.env.*.local
+*.pem
+*.key
+*.p12
+*.crt
+*credentials*.json
+*service-account*.json
+
+# Local Database Dumps & Runtime Storage
+.mongo_storage/
+backend/.mongo_storage/
+*.dump
+*.sql
+*.sqlite
+*.db
+backend/uploads/memories/*
+!backend/uploads/memories/.gitkeep
+
+# Logs
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Editor & OS Metadata
+.DS_Store
+*/.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Temporary Scratch & Working Assets
+scratch/
+docs/Smriti_Technical_Architecture_*
+backend/scripts/generate_technical_architecture_poster.js
