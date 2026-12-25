@@ -7,7 +7,7 @@ enum AppEnvironment { production, development, staging, custom }
 /// Environment & Network Configuration for Smriti Mobile
 /// Defaults to the deployed production backend on Render.
 class AppConfig {
-  static const String defaultProductionBackend = 'https://smriti-backend.onrender.com';
+  static const String defaultProductionBackend = 'https://smriti-backend-nwrl.onrender.com';
   static const String defaultMlEngine = 'https://dementia-ai-engine.onrender.com';
   
   static const Duration defaultTimeout = Duration(seconds: 4);

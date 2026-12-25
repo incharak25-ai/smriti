@@ -123,7 +123,7 @@ class _EnvironmentSelectorDialogState extends State<EnvironmentSelectorDialog> {
             const Divider(color: AppColors.ivoryBorder),
             _buildEnvOption(
               title: 'Production (Render Cloud)',
-              subtitle: 'https://smriti-backend.onrender.com',
+              subtitle: 'https://smriti-backend-nwrl.onrender.com',
               env: AppEnvironment.production,
             ),
             _buildEnvOption(
