@@ -100,8 +100,8 @@ void main() {
     });
 
     test('Backend API environment configuration defaults to production deployed URL', () {
-      expect(AppConfig.defaultProductionBackend, 'https://smriti-backend-nwrl.onrender.com');
-      expect(AppConfig.apiBaseUrl, 'https://smriti-backend-nwrl.onrender.com/api');
+      expect(AppConfig.defaultProductionBackend, 'https://smriti-api-incharak.onrender.com');
+      expect(AppConfig.apiBaseUrl, 'https://smriti-api-incharak.onrender.com/api');
       expect(AppConfig.defaultTimeout.inSeconds, 4);
     });
 
