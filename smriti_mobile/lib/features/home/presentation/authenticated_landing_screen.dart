@@ -4,6 +4,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../app_config.dart';
 import '../../authentication/presentation/state/auth_notifier.dart';
 import '../../authentication/presentation/widgets/ginkgo_logo_header.dart';
+import '../../caregiver_portal/presentation/caregiver_dashboard_screen.dart';
 import '../../games/presentation/cognitive_games_screen.dart';
 
 /// Screen displayed when user successfully authenticates against the live backend
@@ -251,7 +252,18 @@ class AuthenticatedLandingScreen extends ConsumerWidget {
                   const SizedBox(height: 28),
 
                   ElevatedButton.icon(
-                    icon: const Icon(Icons.refresh_rounded),
+                    icon: const Icon(Icons.medical_services_rounded),
+                    label: const Text('Open Caregiver Portal'),
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const CaregiverDashboardScreen()),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.refresh_rounded, color: AppColors.goldPrimary),
                     label: const Text('Re-verify Backend Connection'),
                     onPressed: () {
                       ref.read(authNotifierProvider.notifier).checkAuthStatus();

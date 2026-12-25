@@ -11,6 +11,7 @@ class AppConfig {
   static const String defaultMlEngine = 'https://dementia-ai-engine.onrender.com';
   
   static const Duration defaultTimeout = Duration(seconds: 4);
+  static const Duration aiTimeout = Duration(seconds: 25);
 
   static const String _prefCustomUrlKey = 'smriti_custom_backend_url';
   static const String _prefEnvKey = 'smriti_app_environment';

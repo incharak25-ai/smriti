@@ -1,12 +1,16 @@
 // backend/dev_server.js
 // Launches persistent local MongoDB (WiredTiger) and starts the Express backend
 
+const fs = require('fs');
 const path = require('path');
 const { MongoMemoryServer } = require('mongodb-memory-server');
 
 async function runDevServer() {
   console.log('🚀 [DevServer] Initializing local MongoDB storage...');
   const dbPath = path.resolve(__dirname, '.mongo_storage');
+  if (!fs.existsSync(dbPath)) {
+    fs.mkdirSync(dbPath, { recursive: true });
+  }
 
   let mongod;
   try {
@@ -29,13 +33,13 @@ async function runDevServer() {
   }
 
   // Set environment variables for Express server
-  process.env.MONGO_URI = 'mongodb://127.0.0.1:27017/SIH';
-  process.env.PORT = '5000';
-  process.env.HOST = '127.0.0.1';
-  process.env.NODE_ENV = 'development';
+  process.env.MONGO_URI = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/SIH';
+  process.env.PORT = process.env.PORT || '5000';
+  process.env.HOST = process.env.HOST || '127.0.0.1';
+  process.env.NODE_ENV = process.env.NODE_ENV || 'development';
 
   // Load and start server.js
-  console.log('🚀 [DevServer] Launching Express server on port 5000...');
+  console.log(`🚀 [DevServer] Launching Express server on ${process.env.HOST}:${process.env.PORT}...`);
   require('./server.js');
 
   const shutdown = async () => {

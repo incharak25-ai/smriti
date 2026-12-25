@@ -181,14 +181,17 @@ async function sendDailyPatientReminders() {
 }
 
 // Scheduled Cron: Runs every day at 9:00 AM (server time)
-cron.schedule('0 9 * * *', () => {
-  sendDailyPatientReminders();
-});
-
-console.log('📅 Reminder cron job initialized (runs daily at 9:00 AM)');
+let reminderCronTask = null;
+if (process.env.SMRITI_AUTO_START !== 'false' && process.env.SMRITI_DISABLE_CRON !== 'true') {
+  reminderCronTask = cron.schedule('0 9 * * *', () => {
+    sendDailyPatientReminders();
+  });
+  console.log('📅 Reminder cron job initialized (runs daily at 9:00 AM)');
+}
 
 module.exports = {
   sendDailyPatientReminders,
   getCombinedReminderMessage,
-  getSeparateGameMessage
+  getSeparateGameMessage,
+  stopReminderCron: () => reminderCronTask && reminderCronTask.stop()
 };

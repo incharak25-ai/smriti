@@ -43,12 +43,19 @@ app.get('/health', (req, res) => res.status(200).send('ok'));
 app.get('/api/health', (req, res) => res.status(200).send('ok'));
 
 // Import routes
+const authRoutes = require('./routes/auth');
 const caregiverRoutes = require('./routes/caregiverRoutes');
 const patientRoutes = require('./routes/patientRoutes');
 const reminderRoutes = require('./routes/reminderRoutes');
 const gameRoutes = require('./routes/gameRoutes');
 const translationRoutes = require('./routes/translationRoutes');
-const memoryRoutes = require('./routes/memoryRoutes');
+const memoryRoutes = require('./routes/memories');
+const personRoutes = require('./routes/persons');
+const conversationRoutes = require('./routes/conversations');
+const summaryRoutes = require('./routes/summaries');
+const saathiRoutes = require('./routes/saathi');
+
+app.use('/api/auth', authRoutes);
 app.use('/api/caregivers', caregiverRoutes);
 app.use('/api/patients', patientRoutes);
 app.use('/api/reminders', reminderRoutes);
@@ -56,6 +63,10 @@ app.use('/api/game-sessions', gameRoutes);
 app.use('/api/translation', translationRoutes);
 app.use('/api/speech', translationRoutes);
 app.use('/api/memories', memoryRoutes);
+app.use('/api/persons', personRoutes);
+app.use('/api/conversations', conversationRoutes);
+app.use('/api/summaries', summaryRoutes);
+app.use('/api/saathi', saathiRoutes);
 
 const whatsappWebhook = require('./routes/whatsappWebhook');
 app.use('/api/whatsapp', whatsappWebhook);
@@ -245,4 +256,8 @@ async function startServer() {
   });
 }
 
-startServer();
+if (process.env.SMRITI_AUTO_START !== 'false') {
+  startServer();
+}
+
+module.exports = { app, startServer };

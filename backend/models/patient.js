@@ -8,6 +8,7 @@ const patientSchema = new mongoose.Schema({
   pin: { type: String }, // Hashed with bcrypt (e.g. for "1234")
   tier: { type: Number, enum: [1, 2, 3], default: 1 },
   language: { type: String, default: 'Assamese' },
+  preferredLanguage: { type: String, default: 'en' },
   location: { type: String, default: 'Guwahati, Assam' },
   cognitiveStage: { type: String, default: 'Early Memory Support' },
   primaryCaregiver: { type: String, default: 'Dr. Ananya Sharma' },
@@ -17,6 +18,8 @@ const patientSchema = new mongoose.Schema({
   avatar: { type: String, default: null },
   caregiverId: { type: mongoose.Schema.Types.ObjectId, ref: 'Caregiver' },
   notificationPreference: { type: String, enum: ['whatsapp', 'sms', 'ivr'], default: 'whatsapp' },
+  retentionDays: { type: Number, default: null },
+  speakerIdConsent: { type: Boolean, default: false },
   lastGameLinkSentDate: { type: Date },
   // Flag distinguishing seeded demo accounts from newly registered live patients
   isDemoSeed: { type: Boolean, default: false },

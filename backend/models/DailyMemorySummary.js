@@ -23,15 +23,40 @@ const dailyMemorySummarySchema = new mongoose.Schema({
     type: [String],
     default: []
   },
+  personIds: {
+    type: [mongoose.Schema.Types.ObjectId],
+    ref: 'Person',
+    default: []
+  },
   placesMentioned: {
     type: [String],
     default: []
   },
+  importantEvents: {
+    type: [String],
+    default: []
+  },
+  upcomingPlans: {
+    type: [String],
+    default: []
+  },
+  importantReminders: {
+    type: [String],
+    default: []
+  },
+  emotionalContext: {
+    type: String,
+    default: ''
+  },
   mood: {
     type: String,
-    default: 'Peaceful'
+    default: ''
   },
   entryCount: {
+    type: Number,
+    default: 0
+  },
+  conversationCount: {
     type: Number,
     default: 0
   },

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../app/router.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../authentication/presentation/state/auth_notifier.dart';
 import '../../reminders/presentation/state/reminder_notifier.dart';
@@ -13,9 +14,12 @@ import 'widgets/camera_presets_control.dart';
 import 'widgets/environments_bottom_sheet.dart';
 import 'widgets/interactive_object_modal.dart';
 import '../../stories/presentation/my_stories_screen.dart';
-import '../../stories/presentation/state/stories_notifier.dart';
 import '../../games/presentation/cognitive_games_screen.dart';
 import '../../reminders/presentation/daily_care_screen.dart';
+import '../../ask_saathi/presentation/ask_saathi_screen.dart';
+import '../../dashboard/presentation/dashboard_hub_sheet.dart';
+import '../../family_portal/presentation/family_portal_screen.dart';
+import '../../settings/presentation/settings_screen.dart';
 import '../../../../core/services/app_audio_service.dart';
 import 'widgets/saathi_companion_dialog.dart';
 
@@ -28,9 +32,38 @@ class PatientHomeScreen extends ConsumerStatefulWidget {
   ConsumerState<PatientHomeScreen> createState() => _PatientHomeScreenState();
 }
 
-class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
+class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen>
+    with RouteAware {
   int _selectedNavIndex = 0;
   bool _showJourneyPanel = false;
+  PageRoute<dynamic>? _subscribedRoute;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route is PageRoute<dynamic> && route != _subscribedRoute) {
+      smritiRouteObserver.unsubscribe(this);
+      _subscribedRoute = route;
+      smritiRouteObserver.subscribe(this, route);
+    }
+  }
+
+  @override
+  void dispose() {
+    smritiRouteObserver.unsubscribe(this);
+    super.dispose();
+  }
+
+  @override
+  void didPushNext() {
+    ref.read(livingWorldNotifierProvider.notifier).setPaused(true);
+  }
+
+  @override
+  void didPopNext() {
+    ref.read(livingWorldNotifierProvider.notifier).setPaused(false);
+  }
 
   void _openEnvironmentsSheet() {
     final currentEnv = ref.read(livingWorldNotifierProvider).currentEnvironment;
@@ -44,6 +77,22 @@ class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
           ref.read(livingWorldNotifierProvider.notifier).switchEnvironment(newEnv);
         },
       ),
+    );
+  }
+
+  void _openMemoryHub() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (_) => const DashboardHubSheet(),
+    );
+  }
+
+  void _openAskSaathi() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const AskSaathiScreen()),
     );
   }
 
@@ -82,6 +131,7 @@ class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
     final livingWorldState = ref.watch(livingWorldNotifierProvider);
     final remindersAsync = ref.watch(patientRemindersNotifierProvider);
     final screenWidth = MediaQuery.of(context).size.width;
+    final safeTop = MediaQuery.of(context).padding.top;
     final safeBottom = MediaQuery.of(context).padding.bottom;
     final isCompact = screenWidth < 768;
 
@@ -122,104 +172,176 @@ class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
             child: PatientTopHeader(
               onVoiceSoundTap: _toggleSaathiSpeech,
               onProfileTap: () {
-                _showProfileDialog(context, authState.patient?.name ?? 'Patient');
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const SettingsScreen()),
+                );
               },
             ),
           ),
 
           // ===================================================================
-          // 3. GREETING PANEL
-          // ===================================================================
-          Positioned(
-            left: isCompact ? 16 : 24,
-            right: isCompact ? 16 : null,
-            top: isCompact ? 72 : 90,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: isCompact ? double.infinity : 320),
-              child: GreetingPanel(
-                patientName: patientName,
-                isSpeaking: ref.watch(appAudioServiceProvider).isPlaying,
-                onListenSaathi: _toggleSaathiSpeech,
-                onOpenStories: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const MyStoriesScreen()),
-                  );
-                },
-              ),
-            ),
-          ),
-
-          // ===================================================================
-          // 4. TODAY'S JOURNEY PANEL / TOGGLE (RESPONSIVE)
+          // 3 & 4. GREETING PANEL + ACTION PILLS / JOURNEY PANEL
           // ===================================================================
           if (isCompact) ...[
-            // Toggle pill on mobile
             Positioned(
-              top: 196,
+              left: 16,
               right: 16,
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(20),
-                  onTap: () => setState(() => _showJourneyPanel = !_showJourneyPanel),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF3F2B20).withValues(alpha: 0.8),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: AppColors.goldPrimary, width: 1.2),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.calendar_today_rounded, size: 14, color: AppColors.goldPrimary),
-                        const SizedBox(width: 6),
-                        Text(
-                          _showJourneyPanel ? "Hide Journey" : "Today's Journey",
-                          style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
-                        ),
-                      ],
-                    ),
+              top: safeTop + 68,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  GreetingPanel(
+                    patientName: patientName,
+                    isSpeaking: ref.watch(appAudioServiceProvider).isPlaying,
+                    onListenSaathi: _toggleSaathiSpeech,
+                    onOpenStories: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const MyStoriesScreen()),
+                      );
+                    },
                   ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(20),
+                          onTap: _openMemoryHub,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: AppColors.goldPrimary,
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: const Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.auto_stories_rounded, size: 14, color: Colors.white),
+                                SizedBox(width: 6),
+                                Text(
+                                  'Memory Hub',
+                                  style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(20),
+                          onTap: _openAskSaathi,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF3F2B20).withValues(alpha: 0.85),
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(color: AppColors.goldPrimary, width: 1.2),
+                            ),
+                            child: const Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.support_agent_rounded, size: 14, color: AppColors.goldPrimary),
+                                SizedBox(width: 5),
+                                Text(
+                                  'Ask Saathi',
+                                  style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(20),
+                          onTap: () => setState(() => _showJourneyPanel = !_showJourneyPanel),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF3F2B20).withValues(alpha: 0.8),
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(color: AppColors.goldPrimary, width: 1.2),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.calendar_today_rounded, size: 14, color: AppColors.goldPrimary),
+                                const SizedBox(width: 6),
+                                Text(
+                                  _showJourneyPanel ? "Hide Journey" : "Today's Journey",
+                                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (_showJourneyPanel) ...[
+                    const SizedBox(height: 10),
+                    remindersAsync.when(
+                      data: (reminders) => TodaysJourneyPanel(
+                        reminders: reminders,
+                        onTakeMedicine: (id) {
+                          ref.read(patientRemindersNotifierProvider.notifier).acknowledgeReminder(id);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              backgroundColor: AppColors.forestGreen,
+                              content: Text('Medicine marked as taken. Well done!'),
+                            ),
+                          );
+                        },
+                        onViewFullSchedule: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (_) => const DailyCareScreen()),
+                          );
+                        },
+                        onGameTap: (_) {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (_) => const CognitiveGamesScreen()),
+                          );
+                        },
+                      ),
+                      loading: () => const SizedBox.shrink(),
+                      error: (error, stackTrace) => const SizedBox.shrink(),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ] else ...[
+            Positioned(
+              left: 24,
+              top: 90,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 320),
+                child: GreetingPanel(
+                  patientName: patientName,
+                  isSpeaking: ref.watch(appAudioServiceProvider).isPlaying,
+                  onListenSaathi: _toggleSaathiSpeech,
+                  onOpenStories: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const MyStoriesScreen()),
+                    );
+                  },
                 ),
               ),
             ),
-            if (_showJourneyPanel)
-              Positioned(
-                top: 242,
-                left: 16,
-                right: 16,
-                child: remindersAsync.when(
-                  data: (reminders) => TodaysJourneyPanel(
-                    reminders: reminders,
-                    onTakeMedicine: (id) {
-                      ref.read(patientRemindersNotifierProvider.notifier).acknowledgeReminder(id);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          backgroundColor: AppColors.forestGreen,
-                          content: Text('Medicine marked as taken. Well done!'),
-                        ),
-                      );
-                    },
-                    onViewFullSchedule: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => const DailyCareScreen()),
-                      );
-                    },
-                    onGameTap: (_) {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => const CognitiveGamesScreen()),
-                      );
-                    },
-                  ),
-                  loading: () => const SizedBox.shrink(),
-                  error: (error, stackTrace) => const SizedBox.shrink(),
-                ),
-              ),
-          ] else ...[
             // Desktop / Tablet layout
             Positioned(
               right: 24,
@@ -306,16 +428,19 @@ class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
                       if (mounted) setState(() => _selectedNavIndex = 0);
                     });
                   } else if (index == 4) {
-                    ref.read(storiesNotifierProvider.notifier).setViewMode('gallery');
                     Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (_) => const MyStoriesScreen()),
+                      MaterialPageRoute(builder: (_) => const FamilyPortalScreen()),
                     ).then((_) {
                       if (mounted) setState(() => _selectedNavIndex = 0);
                     });
                   } else if (index == 5) {
-                    _showProfileDialog(context, patientName);
-                    if (mounted) setState(() => _selectedNavIndex = 0);
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const SettingsScreen()),
+                    ).then((_) {
+                      if (mounted) setState(() => _selectedNavIndex = 0);
+                    });
                   }
                 },
               ),
@@ -335,45 +460,13 @@ class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
               shadowColor: Colors.black26,
               child: InkWell(
                 customBorder: const CircleBorder(),
-                onTap: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      backgroundColor: Color(0xFF25D366),
-                      content: Text('Connecting to Saathi WhatsApp Companion (+1 555 668 0031)...'),
-                    ),
-                  );
-                },
+                onTap: _openMemoryHub,
                 child: const Padding(
                   padding: EdgeInsets.all(12),
-                  child: Icon(Icons.chat_bubble_outline_rounded, color: Colors.white, size: 22),
+                  child: Icon(Icons.psychology_alt_rounded, color: Colors.white, size: 22),
                 ),
               ),
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showProfileDialog(BuildContext context, String name) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: AppColors.ivoryCard,
-        title: Text('Signed in as $name'),
-        content: const Text('Do you want to sign out from this device?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
-            onPressed: () {
-              Navigator.pop(context);
-              ref.read(authNotifierProvider.notifier).logout();
-            },
-            child: const Text('Sign Out'),
           ),
         ],
       ),

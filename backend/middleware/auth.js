@@ -24,20 +24,7 @@ const authenticateCaregiver = async (req, res, next) => {
     try {
       decoded = jwt.verify(token, JWT_SECRET);
     } catch (jwtErr) {
-      if (token && token.startsWith('mock.jwt.')) {
-        try {
-          const payloadStr = Buffer.from(token.split('.')[2], 'base64').toString();
-          decoded = JSON.parse(payloadStr);
-        } catch (e) {}
-      } else {
-        try {
-          decoded = jwt.decode(token);
-        } catch (e) {}
-      }
-
-      if (!decoded) {
-        return res.status(401).json({ error: 'Invalid or expired session token. Please log in again.' });
-      }
+      return res.status(401).json({ error: 'Invalid or expired session token. Please log in again.' });
     }
 
     if (decoded.type && decoded.type !== 'caregiver' && !decoded.email) {
@@ -51,9 +38,6 @@ const authenticateCaregiver = async (req, res, next) => {
     }
     if (!caregiver && decoded.email) {
       caregiver = await Caregiver.findOne({ email: decoded.email });
-    }
-    if (!caregiver && (decoded.email === 'dr.ananya@smriti.in' || caregiverId === 'care-1' || caregiverId === 'demo-clinician' || caregiverId === '6a9e533f65c0817eb2016cc7')) {
-      caregiver = await Caregiver.findOne({ email: 'dr.ananya@smriti.in' }) || await Caregiver.findOne();
     }
     if (!caregiver) {
       return res.status(401).json({ error: 'Caregiver account not found or deactivated. Please log in again.' });
@@ -235,12 +219,59 @@ const rateLimitLogin = (req, res, next) => {
   next();
 };
 
+function caregiverHasAccessToPatient(caregiver, patient) {
+  if (!caregiver || !patient) return false;
+  const targetId = (patient._id || patient).toString();
+  const isDirectOwner = patient.caregiverId && patient.caregiverId.toString() === caregiver._id.toString();
+  const isInAssignedList = Array.isArray(caregiver.patientIds) && caregiver.patientIds.some(pid => pid.toString() === targetId);
+  return isDirectOwner || isInAssignedList;
+}
+
+/**
+ * Resolves the target elderly user (patient) scoped to the authenticated principal.
+ * Enforces strict user isolation and caregiver assignment + shared-only restrictions.
+ */
+async function resolveAuthorizedPatient(req, targetUserIdParam = null, { requireOwner = false } = {}) {
+  const requestedId = targetUserIdParam || req.query.userId || req.query.patientId || req.body?.userId || req.body?.patientId;
+
+  if (req.patient) {
+    if (requestedId && mongoose.Types.ObjectId.isValid(requestedId) && String(requestedId) !== String(req.patient._id)) {
+      return { ok: false, status: 403, error: 'Forbidden: You cannot access another user’s private memories.' };
+    }
+    if (requestedId && !mongoose.Types.ObjectId.isValid(requestedId) && requestedId !== String(req.patient._id)) {
+      return { ok: false, status: 403, error: 'Forbidden: You cannot access another user’s private memories.' };
+    }
+    return { ok: true, patient: req.patient, userId: req.patient._id, role: 'patient', sharedOnly: false };
+  }
+
+  if (req.caregiver) {
+    if (requireOwner) {
+      return { ok: false, status: 403, error: 'Forbidden: Only the elderly user can perform this private memory action.' };
+    }
+    if (!requestedId || !mongoose.Types.ObjectId.isValid(requestedId)) {
+      return { ok: false, status: 400, error: 'Valid patient/userId is required for caregiver access.' };
+    }
+    const patient = await Patient.findById(requestedId);
+    if (!patient) {
+      return { ok: false, status: 404, error: 'User profile not found.' };
+    }
+    if (!caregiverHasAccessToPatient(req.caregiver, patient)) {
+      return { ok: false, status: 403, error: 'Forbidden: You are not assigned to this user.' };
+    }
+    return { ok: true, patient, userId: patient._id, role: 'caregiver', sharedOnly: true };
+  }
+
+  return { ok: false, status: 401, error: 'Authentication required.' };
+}
+
 module.exports = {
   JWT_SECRET,
   authenticateCaregiver,
   authenticatePatient,
   authenticateAny,
   optionalAuth,
-  rateLimitLogin
+  rateLimitLogin,
+  caregiverHasAccessToPatient,
+  resolveAuthorizedPatient
 };
 

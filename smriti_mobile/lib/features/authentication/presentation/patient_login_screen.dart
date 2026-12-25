@@ -294,11 +294,56 @@ class _PatientLoginScreenState extends ConsumerState<PatientLoginScreen> {
                       ),
                     ],
                   ),
+                  const SizedBox(height: 16),
+                  TextButton.icon(
+                    onPressed: _showSignupDialog,
+                    icon: const Icon(Icons.person_add_alt_1_rounded),
+                    label: const Text('New User? Create Account'),
+                  ),
                 ],
               ),
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  void _showSignupDialog() {
+    final nameCtrl = TextEditingController();
+    final pinCtrl = TextEditingController();
+    final phoneCtrl = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.ivoryLight,
+        title: const Text('Create Account'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: 'Full Name *')),
+            const SizedBox(height: 8),
+            TextField(controller: pinCtrl, decoration: const InputDecoration(labelText: '4-Digit PIN *'), keyboardType: TextInputType.number, maxLength: 4),
+            const SizedBox(height: 8),
+            TextField(controller: phoneCtrl, decoration: const InputDecoration(labelText: 'Phone Number'), keyboardType: TextInputType.phone),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          ElevatedButton(
+            onPressed: () async {
+              if (nameCtrl.text.trim().isEmpty || pinCtrl.text.trim().length < 4) return;
+              final ok = await ref.read(authNotifierProvider.notifier).signupPatient(
+                    name: nameCtrl.text.trim(),
+                    pin: pinCtrl.text.trim(),
+                    phoneNumber: phoneCtrl.text.trim(),
+                  );
+              if (ctx.mounted) Navigator.pop(ctx);
+              if (ok && mounted) Navigator.of(context).popUntil((r) => r.isFirst);
+            },
+            child: const Text('Create Account'),
+          ),
+        ],
       ),
     );
   }

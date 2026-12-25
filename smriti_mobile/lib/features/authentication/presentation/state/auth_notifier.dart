@@ -74,6 +74,34 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
   }
 
+  /// Patient signup
+  Future<bool> signupPatient({
+    required String name,
+    required String pin,
+    int age = 70,
+    String phoneNumber = '',
+    String preferredLanguage = 'en',
+  }) async {
+    state = AuthState.loading();
+    try {
+      final result = await _repository.signupPatient(
+        name: name,
+        pin: pin,
+        age: age,
+        phoneNumber: phoneNumber,
+        preferredLanguage: preferredLanguage,
+      );
+      state = AuthState.authenticatedPatient(
+        token: result.token,
+        patient: result.patient,
+      );
+      return true;
+    } catch (e) {
+      state = AuthState.error(e.toString());
+      return false;
+    }
+  }
+
   /// Caregiver email/password login
   Future<bool> loginCaregiver({
     required String email,

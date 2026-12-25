@@ -99,6 +99,40 @@ class AuthRepository {
     }
   }
 
+  /// Patient signup against POST /api/auth/patient/signup
+  Future<({String token, PatientModel patient})> signupPatient({
+    required String name,
+    required String pin,
+    int age = 70,
+    String phoneNumber = '',
+    String preferredLanguage = 'en',
+  }) async {
+    try {
+      final response = await _dioClient.dio.post(
+        ApiEndpoints.authPatientSignup,
+        data: {
+          'name': name.trim(),
+          'pin': pin.trim(),
+          'age': age,
+          'phoneNumber': phoneNumber.trim(),
+          'preferredLanguage': preferredLanguage,
+        },
+      );
+      final data = response.data as Map<String, dynamic>;
+      final token = data['token'] as String;
+      final patient = PatientModel.fromJson(data['patient'] as Map<String, dynamic>);
+
+      await _storage.saveAuthToken(token);
+      await _storage.saveUserType('patient');
+      await _storage.saveUserData(patient.toJson());
+      await _storage.saveLastPatientName(patient.name);
+
+      return (token: token, patient: patient);
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
   /// Caregiver email/password login against POST /api/caregivers/login
   Future<({String token, CaregiverModel caregiver})> loginCaregiver({
     required String email,
